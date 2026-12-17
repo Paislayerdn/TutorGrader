@@ -1,0 +1,41 @@
+.summary {
+	min-width: 0;
+}
+
+.titleLine {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 7px;
+}
+
+.name {
+	margin: 0;
+	color: var(--foreground);
+	font-size: 1.1rem;
+	font-weight: 650;
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+
+.separator,
+.difficulty {
+	color: color-mix(in srgb, var(--foreground) 60%, var(--background));
+}
+
+.separator {
+	font-size: 1rem;
+}
+
+.difficulty {
+	font-size: 0.9rem;
+}
+
+.description {
+	margin: 8px 0 0;
+	color: color-mix(in srgb, var(--foreground) 68%, var(--background));
+	font-size: 0.95rem;
+	line-height: 1.55;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}

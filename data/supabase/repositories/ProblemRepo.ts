@@ -28,6 +28,7 @@ type ProblemListViewRow = {
 	status: ProblemStatus;
 	current_version_number: number;
 	name: string;
+	description: string | null;
 	difficulty: string | null;
 };
 
@@ -40,6 +41,7 @@ type DraftVersionListRow = {
 	problem_id: string;
 	version_number: number;
 	name: string;
+	description: string | null;
 	difficulty: string | null;
 };
 
@@ -224,7 +226,7 @@ export class ProblemRepo {
 			await supabaseAdmin
 				.from("problem_list_view")
 				.select(
-					"id, problem_number, status, current_version_number, name, difficulty",
+					"id, problem_number, status, current_version_number, name, description, difficulty",
 				)
 				.in("status", ["ACTIVE", "FIXING"])
 				.order("problem_number", { ascending: true });
@@ -243,7 +245,7 @@ export class ProblemRepo {
 				await supabaseAdmin
 					.from("problem_list_view")
 					.select(
-						"id, problem_number, status, current_version_number, name, difficulty",
+						"id, problem_number, status, current_version_number, name, description, difficulty",
 					)
 					.eq("status", "INACTIVE")
 					.order("problem_number", { ascending: true });
@@ -268,6 +270,7 @@ export class ProblemRepo {
 			versionNumber: row.current_version_number,
 			draftVersionNumber: null,
 			name: row.name,
+			description: row.description,
 			difficulty: row.difficulty,
 			isDraft: false,
 		}));
@@ -331,7 +334,7 @@ export class ProblemRepo {
 			await supabaseAdmin
 				.from("problem_version")
 				.select(
-					"problem_id, version_number, name, difficulty",
+					"problem_id, version_number, name, description, difficulty",
 				)
 				.in("problem_id", drafts.map(draft => draft.id))
 				.eq("status", "DRAFT");
@@ -363,6 +366,7 @@ export class ProblemRepo {
 				versionNumber: version.version_number,
 				draftVersionNumber: version.version_number,
 				name: version.name,
+				description: version.description,
 				difficulty: version.difficulty,
 				isDraft: true,
 			});

@@ -9,6 +9,8 @@ export type SubmissionHistoryTestResult = {
 	status: TestVerdict;
 	executionTimeMs: number | null;
 	memoryUsageKb: number | null;
+	diagnostic: string | null;
+	output: string | null;
 };
 
 export type SubmissionHistoryItem = {
@@ -22,6 +24,7 @@ export type SubmissionHistoryItem = {
 	languageName: string;
 	compilerId: string | null;
 	status: SubmissionStatus;
+	diagnostic: string | null;
 	submittedAt: string;
 	sourceFilename: string;
 	sourceStuffId: string;
@@ -33,6 +36,7 @@ export type SubmissionHistoryItem = {
 export type SubmissionHistoryGroup = {
 	problemId: string;
 	problemName: string;
+	problemDifficulty: string | null;
 	problemDescription: string | null;
 	submissions: SubmissionHistoryItem[];
 };
@@ -45,6 +49,7 @@ type SubmissionRow = {
 	language_id: number;
 	compiler_id: string | null;
 	status: SubmissionStatus;
+	diagnostic: string | null;
 	submitted_at: string;
 	source_stuff_id: string;
 };
@@ -54,6 +59,7 @@ type VersionRow = {
 	version_number: number;
 	name: string;
 	description: string | null;
+	difficulty: string | null;
 };
 
 type ProblemRow = {
@@ -83,6 +89,8 @@ type TestResultRow = {
 	status: TestVerdict;
 	execution_time_ms: number | null;
 	memory_usage_kb: number | null;
+	diagnostic: string | null;
+	output: string | null;
 };
 
 type CompileErrorRow = {
@@ -98,7 +106,7 @@ export class SubmissionHistoryRepo {
 		let query = supabaseAdmin
 			.from("submission")
 			.select(
-				"id, user_id, problem_id, version_number, language_id, compiler_id, status, submitted_at, source_stuff_id",
+				"id, user_id, problem_id, version_number, language_id, compiler_id, status, diagnostic, submitted_at, source_stuff_id",
 			)
 			.order("submitted_at", { ascending: false })
 			.limit(500);
@@ -143,7 +151,7 @@ export class SubmissionHistoryRepo {
 		] = await Promise.all([
 			supabaseAdmin
 				.from("problem_version")
-				.select("problem_id, version_number, name, description")
+				.select("problem_id, version_number, name, description, difficulty")
 				.in("problem_id", problemIds),
 
 			supabaseAdmin
@@ -169,7 +177,7 @@ export class SubmissionHistoryRepo {
 			supabaseAdmin
 				.from("test_result")
 				.select(
-					"submission_id, test_case_order, status, execution_time_ms, memory_usage_kb",
+						"submission_id, test_case_order, status, execution_time_ms, memory_usage_kb, diagnostic, output",
 				)
 				.in("submission_id", submissionIds)
 				.order("test_case_order", { ascending: true }),
@@ -248,6 +256,8 @@ export class SubmissionHistoryRepo {
 				status: result.status,
 				executionTimeMs: result.execution_time_ms,
 				memoryUsageKb: result.memory_usage_kb,
+				diagnostic: result.diagnostic,
+				output: result.output,
 			});
 
 			resultsBySubmission.set(result.submission_id, results);
@@ -291,6 +301,7 @@ export class SubmissionHistoryRepo {
 				languageName: languageById.get(row.language_id) ?? "Unknown",
 				compilerId: row.compiler_id,
 				status: row.status,
+				diagnostic: row.diagnostic,
 				submittedAt: row.submitted_at,
 				sourceFilename,
 				sourceStuffId: row.source_stuff_id,
@@ -307,6 +318,7 @@ export class SubmissionHistoryRepo {
 					problemId: row.problem_id,
 					problemName:
 						cardVersion?.name ?? item.problemName,
+					problemDifficulty: cardVersion?.difficulty ?? null,
 					problemDescription:
 						cardVersion?.description ?? item.problemDescription,
 					submissions: [],

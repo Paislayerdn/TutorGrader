@@ -1,12 +1,49 @@
+import packageMetadata from "../package.json";
+
 import styles from "./page.module.css";
 
-export default function Home() {
+const COPYRIGHT_START_YEAR = 2026;
+const GITHUB_PACKAGE_URL =
+	"https://raw.githubusercontent.com/Paislayerdn/TutorGrader/main/package.json";
+
+async function getGitHubVersion(): Promise<string> {
+	try {
+		const response = await fetch(GITHUB_PACKAGE_URL, {
+		next: { revalidate: 3600 },
+		signal: AbortSignal.timeout(4000),
+		});
+		if (!response.ok) return `v${packageMetadata.version}`;
+
+		const metadata: unknown = await response.json();
+		if (
+			typeof metadata === "object" &&
+			metadata !== null &&
+			"version" in metadata &&
+			typeof metadata.version === "string" &&
+			metadata.version.trim()
+		) {
+			return `v${metadata.version}`;
+		}
+	} catch {
+		// Keep the homepage available when GitHub cannot be reached.
+	}
+
+	return `v${packageMetadata.version}`;
+}
+
+export default async function Home() {
+	const currentYear = new Date().getFullYear();
+	const copyrightYears = currentYear === COPYRIGHT_START_YEAR
+		? `${COPYRIGHT_START_YEAR}`
+		: `${COPYRIGHT_START_YEAR}–${currentYear}`;
+	const version = await getGitHubVersion();
+
 	return (
 		<div className={styles.page}>
 			<main className={styles.main}>
 				<section className={styles.hero}>
 					<p className={styles.eyebrow}>
-						for OBJECT ORIENTED PROGRAMMING
+						for 1/69 OBJECT-ORIENTED PROGRAMMING KMUTNB
 					</p>
 
 					<h1>
@@ -33,7 +70,7 @@ export default function Home() {
 			</main>
 
 			<footer className={styles.footer}>
-				<span>© 2026 TutorGrader</span>
+				<span>© {copyrightYears} TutorGrader {version}</span>
 				<span>Computer Programming by Wongsathon</span>
 			</footer>
 		</div>

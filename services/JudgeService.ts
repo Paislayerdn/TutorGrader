@@ -161,7 +161,10 @@ export class JudgeService {
 
 			if (!run.ok) {
 				console.error("OnlineCompiler test request failed:", run.error);
-				await this.failSubmission(submissionId);
+				await this.failSubmission(
+					submissionId,
+					this.limitDiagnostic(run.error.diagnostic ?? run.error.message),
+				);
 				return;
 			}
 

@@ -21,6 +21,7 @@ export type ProblemListItem = {
 	versionNumber: number;
 	draftVersionNumber: number | null;
 	name: string;
+	description: string | null;
 	difficulty: string | null;
 	isDraft: boolean;
 };

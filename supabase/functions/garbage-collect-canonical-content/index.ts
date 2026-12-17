@@ -12,15 +12,42 @@ type GarbageCollectionResult = {
 	storage_objects_pending: PendingStorageObject[];
 };
 
+function getSupabaseSecretKey(): string | undefined {
+	const configuredKeys = Deno.env.get("SUPABASE_SECRET_KEYS");
+
+	if (!configuredKeys) {
+		return undefined;
+	}
+
+	try {
+		const secretKeys: unknown = JSON.parse(configuredKeys);
+
+		if (
+			typeof secretKeys === "object" &&
+			secretKeys !== null &&
+			"default" in secretKeys &&
+			typeof secretKeys.default === "string" &&
+			secretKeys.default.startsWith("sb_secret_")
+		) {
+			return secretKeys.default;
+		}
+	} catch {
+		// Treat malformed platform configuration as missing, without logging it.
+	}
+
+	return undefined;
+}
+
 Deno.serve(async (request: Request) => {
 	if (request.method !== "POST") {
 		return Response.json({ error: "Method not allowed." }, { status: 405 });
 	}
 
-	const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 	const supabaseUrl = Deno.env.get("SUPABASE_URL");
+	const supabaseSecretKey = getSupabaseSecretKey();
+	const garbageCollectionSecret = Deno.env.get("GARBAGE_COLLECTION_SECRET");
 
-	if (!serviceRoleKey || !supabaseUrl) {
+	if (!supabaseSecretKey || !supabaseUrl || !garbageCollectionSecret) {
 		console.error(
 			"Garbage collection function is missing Supabase environment variables.",
 		);
@@ -31,11 +58,23 @@ Deno.serve(async (request: Request) => {
 		);
 	}
 
-	if (request.headers.get("Authorization") !== `Bearer ${serviceRoleKey}`) {
+	if (
+		request.headers.get("x-tutorgrader-gc-secret") !==
+		garbageCollectionSecret
+	) {
 		return Response.json({ error: "Forbidden." }, { status: 403 });
 	}
 
-	const supabase = createClient(supabaseUrl, serviceRoleKey, {
+	const supabase = createClient(supabaseUrl, supabaseSecretKey, {
+		global: {
+			// New Supabase secret keys are sent only as `apikey`, not as a JWT.
+			fetch: (input, init) => {
+				const headers = new Headers(init?.headers);
+				headers.delete("Authorization");
+
+				return fetch(input, { ...init, headers });
+			},
+		},
 		auth: {
 			autoRefreshToken: false,
 			persistSession: false,

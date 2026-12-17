@@ -18,42 +18,57 @@ export class ExecutorRegistry {
 			throw new Error("Invalid language ID.");
 		}
 
-		const [executors, mappings] = await Promise.all([
-			this.executorRepo.findEnabledExecutors(),
-			this.executorRepo.findDefaultMappingsForLanguage(languageId),
-		]);
-
-		if (executors.length === 0) {
-			throw new Error("No execution providers are enabled.");
-		}
-
-		for (const executorRow of executors) {
-			const adapter = this.adapters.get(executorRow.code);
-
-			// A database entry alone does not mean we have implemented
-			// the provider's API adapter.
-			if (!adapter) continue;
-
-			const mapping = mappings.find(
-				row => row.executor_id === executorRow.id,
-			);
-
-			if (!mapping) continue;
-
-			return {
-				executorId: executorRow.id,
-				executorCode: executorRow.code,
-				executorName: executorRow.name,
-				languageId: mapping.language_id,
-				compilerId: mapping.compiler_id,
-				runtimeVersion: mapping.runtime_version,
-				executor: adapter,
-			};
-		}
+		const selection = (await this.resolveForLanguages([languageId])).get(languageId);
+		if (selection) return selection;
 
 		throw new Error(
 			"No implemented execution provider supports this language.",
 		);
+	}
+
+	async resolveForLanguages(
+		languageIds: number[],
+	): Promise<Map<number, ExecutorSelection>> {
+		const validLanguageIds = [...new Set(languageIds.filter(
+			id => Number.isInteger(id) && id > 0,
+		))];
+		if (validLanguageIds.length === 0) return new Map();
+
+		const [executors, mappings] = await Promise.all([
+			this.executorRepo.findEnabledExecutors(),
+			this.executorRepo.findDefaultMappingsForLanguages(validLanguageIds),
+		]);
+
+		const selections = new Map<number, ExecutorSelection>();
+
+		for (const languageId of validLanguageIds) {
+			for (const executorRow of executors) {
+				const adapter = this.adapters.get(executorRow.code);
+
+				// A database entry alone does not mean we have implemented
+				// the provider's API adapter.
+				if (!adapter) continue;
+
+				const mapping = mappings.find(
+					row => row.language_id === languageId && row.executor_id === executorRow.id,
+				);
+
+				if (!mapping) continue;
+
+				selections.set(languageId, {
+					executorId: executorRow.id,
+					executorCode: executorRow.code,
+					executorName: executorRow.name,
+					languageId: mapping.language_id,
+					compilerId: mapping.compiler_id,
+					runtimeVersion: mapping.runtime_version,
+					executor: adapter,
+				});
+				break;
+			}
+		}
+
+		return selections;
 	}
 }
 

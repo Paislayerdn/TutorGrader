@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 
 import ProblemNameSearch from "@/components/ProblemNameSearch";
+import ProblemSummary from "@/components/ProblemSummary";
 import type {
 	SubmissionHistoryGroup,
 } from "@/data/supabase/repositories/SubmissionHistoryRepo";
@@ -63,6 +64,17 @@ export default function HistoryClient({ groups }: Props) {
 		);
 	}
 
+	function toggleProblemFromCard(event: MouseEvent<HTMLElement>, problemId: string) {
+		if (
+			event.target instanceof Element &&
+			event.target.closest("button, a, input, textarea, select")
+		) {
+			return;
+		}
+
+		toggleProblem(problemId);
+	}
+
 	return (
 		<>
 			<div className={styles.searchHeader}>
@@ -91,26 +103,34 @@ export default function HistoryClient({ groups }: Props) {
 						const expanded = expandedProblems.includes(group.problemId);
 
 						return (
-							<article key={group.problemId} className={styles.problemCard}>
-								<button
-									type="button"
-									className={styles.problemToggle}
-									onClick={() => toggleProblem(group.problemId)}
-									aria-expanded={expanded}
-									aria-controls={`history-${group.problemId}`}
-								>
+							<article
+								key={group.problemId}
+								className={styles.problemCard}
+								onClick={event => toggleProblemFromCard(event, group.problemId)}
+							>
+								<div className={styles.problemToggle}>
 									<div className={styles.problemText}>
-										<h2>{group.problemName}</h2>
-										<p>{group.problemDescription || "No description provided."}</p>
+										<ProblemSummary
+											name={group.problemName}
+											difficulty={group.problemDifficulty}
+											description={group.problemDescription}
+										/>
 									</div>
-									<div className={styles.problemSummary}>
+									<button
+										type="button"
+										className={styles.problemSummary}
+										onClick={() => toggleProblem(group.problemId)}
+										aria-expanded={expanded}
+										aria-controls={`history-${group.problemId}`}
+										aria-label={`${expanded ? "Collapse" : "Expand"} submissions for ${group.problemName}`}
+									>
 										<span className={styles.attemptCount}>
 											{group.submissions.length}{" "}
 											{group.submissions.length === 1 ? "attempt" : "attempts"}
 										</span>
 										<span className={styles.chevron} data-expanded={expanded} aria-hidden="true">⌄</span>
-									</div>
-								</button>
+									</button>
+								</div>
 								{expanded && (
 									<div id={`history-${group.problemId}`} className={styles.submissionList}>
 										<SubmissionList submissions={group.submissions} />

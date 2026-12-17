@@ -38,6 +38,31 @@ type OnlineCompilerResponse = {
 
 const API_URL = "https://api.onlinecompiler.io/api/run-tests/";
 const REQUEST_TIMEOUT_MS = 65_000;
+const PROVIDER_MAX_TIME_LIMIT_MS = 30_000;
+const PROVIDER_REQUEST_BUDGET_MS = 60_000;
+const PROVIDER_LAST_START_DEADLINE_MS = 45_000;
+const PROVIDER_TESTS_PER_ROUND = 4;
+const PROVIDER_ROUND_OVERHEAD_MS = 3_000;
+
+function maximumSafeBatchTimeLimitMs(testCount: number): number {
+	if (testCount <= 0) return 0;
+
+	const rounds = Math.ceil(testCount / PROVIDER_TESTS_PER_ROUND);
+	const requestBudgetLimit = Math.floor(
+		(PROVIDER_REQUEST_BUDGET_MS - rounds * PROVIDER_ROUND_OVERHEAD_MS) / rounds,
+	);
+	const lastRoundStartLimit = rounds <= 1
+		? PROVIDER_MAX_TIME_LIMIT_MS
+		: Math.floor(
+			(PROVIDER_LAST_START_DEADLINE_MS - (rounds - 1) * PROVIDER_ROUND_OVERHEAD_MS) / (rounds - 1),
+		);
+
+	return Math.max(0, Math.min(
+		PROVIDER_MAX_TIME_LIMIT_MS,
+		requestBudgetLimit,
+		lastRoundStartLimit,
+	));
+}
 
 function createError(message: string, diagnostic: string | null = null): ExecutionError {
 	return {
@@ -84,16 +109,24 @@ export class OnlineCompilerExecutor implements Executor {
 			return { ok: false, error: createError("OnlineCompiler is not configured.") };
 		}
 
-		// OnlineCompiler accepts per-test limits above zero through 30 seconds.
-		// A configured zero disables TutorGrader's threshold; ask the provider for
-		// its maximum allowance because the API does not support unlimited runs.
-		if (timeLimitMs < 0 || timeLimitMs > 30_000) {
+		// Zero disables TutorGrader's own limit. OnlineCompiler still requires
+		// a positive per-test limit, and the whole test batch must fit its
+		// request budget, so choose the largest safe limit for this batch.
+		const maximumBatchTimeLimitMs = maximumSafeBatchTimeLimitMs(testCases.length);
+		if (
+			timeLimitMs < 0 ||
+			timeLimitMs > PROVIDER_MAX_TIME_LIMIT_MS ||
+			maximumBatchTimeLimitMs === 0 ||
+			(timeLimitMs > 0 && timeLimitMs > maximumBatchTimeLimitMs)
+		) {
 			return {
 				ok: false,
-				error: createError("OnlineCompiler cannot run this problem's configured time limit."),
+				error: createError("OnlineCompiler cannot run this test batch within its request time budget."),
 			};
 		}
-		const providerTimeLimitMs = timeLimitMs === 0 ? 30_000 : timeLimitMs;
+		const providerTimeLimitMs = timeLimitMs === 0
+			? maximumBatchTimeLimitMs
+			: timeLimitMs;
 
 		let response: Response;
 		try {
@@ -169,7 +202,9 @@ export class OnlineCompilerExecutor implements Executor {
 		const reportedMemoryKb = asNumber(test.memory);
 		const memoryUsageKb = reportedMemoryKb === null ? null : Math.round(reportedMemoryKb);
 		const output = test.output;
-		const diagnostic = test.error?.slice(0, DIAGNOSTIC_MAX_LENGTH) ?? null;
+		const diagnostic = test.error?.trim()
+			? test.error.slice(0, DIAGNOSTIC_MAX_LENGTH)
+			: null;
 
 		if (test.truncated || output === undefined) {
 			return { success: false, error: {

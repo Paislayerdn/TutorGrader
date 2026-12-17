@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import Modal from "@/components/Modal";
+import TestCaseDisclosure from "@/components/TestCaseDisclosure";
 import type { ProblemDraftTestCaseInput } from "@/domain/problem/ProblemDraftInput";
 
 import styles from "./ProblemTestCasesButton.module.css";
@@ -44,8 +45,7 @@ export default function ProblemTestCasesButton({ testCases }: Props) {
 					</header>
 					<div className={styles.body}>
 						{testCases.map((testCase, index) => (
-							<section className={styles.testCase} key={index}>
-								<h3>Test case {index + 1}</h3>
+							<TestCaseDisclosure title={`Test Case ${index + 1}`} key={index}>
 								<div className={styles.testCaseGrid}>
 									<div>
 										<strong>Input</strong>
@@ -56,7 +56,7 @@ export default function ProblemTestCasesButton({ testCases }: Props) {
 										<pre>{testCase.expectedOutput}</pre>
 									</div>
 								</div>
-							</section>
+							</TestCaseDisclosure>
 						))}
 					</div>
 				</Modal>

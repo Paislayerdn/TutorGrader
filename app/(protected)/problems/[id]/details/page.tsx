@@ -6,9 +6,11 @@ import { getCurrentVisitor } from "@/lib/auth";
 import { ProblemRepo } from "@/data/supabase/repositories/ProblemRepo";
 import { ProblemStatus } from "@/domain/problem/ProblemStatus";
 import { SubmissionHistoryRepo } from "@/data/supabase/repositories/SubmissionHistoryRepo";
+import { ExecutorRegistry } from "@/services/ExecutorRegistry";
 import { isUuid } from "@/lib/isUuid";
 
 import ProblemStatusBadge from "@/components/ProblemStatusBadge";
+import OutputComparisonInfo from "@/components/OutputComparisonInfo";
 import PageFrame from "@/components/PageFrame";
 import PublishProblemButton from "./PublishProblemButton";
 import SubmitSolutionButton from "./SubmitSolutionButton";
@@ -54,6 +56,9 @@ export default async function ProblemDetailsPage({ params }: Props) {
 	if (!version) {
 		notFound();
 	}
+	const executionByLanguage = await new ExecutorRegistry().resolveForLanguages(
+		version.languages.map(language => language.id),
+	);
 
 	const submissionHistory =
 		user.isAuthenticated &&
@@ -160,7 +165,9 @@ export default async function ProblemDetailsPage({ params }: Props) {
 
 							<div>
 								<strong>Output Comparison</strong>
-								<p>{version.outputComparison}</p>
+								<div className={styles.outputComparisonMode}>
+									<OutputComparisonInfo comparison={version.outputComparison} />
+								</div>
 							</div>
 						</div>
 					</section>
@@ -169,11 +176,15 @@ export default async function ProblemDetailsPage({ params }: Props) {
 						<h2>Supported Languages</h2>
 
 						<ul className={styles.list}>
-							{version.languages.map(language => (
-								<li key={language.id}>
-									{language.name}
+							{version.languages.map(language => {
+								const execution = executionByLanguage.get(language.id);
+
+								return (
+									<li key={language.id}>
+									<strong>{language.name} · {execution?.compilerId ?? "Not configured"}</strong>
 								</li>
-							))}
+								);
+							})}
 						</ul>
 					</section>
 
@@ -184,18 +195,13 @@ export default async function ProblemDetailsPage({ params }: Props) {
 
 								<ul className={styles.list}>
 									{version.stuffs.map(stuff => {
-										const filename =
-											stuff.storagePath
-												.replace(/\\/g, "/")
-												.split("/")
-												.pop() || "attachment";
 
 										return (
 											<li key={stuff.id}>
 												<a
 													href={`/api/stuff/${stuff.id}/download`}
 												>
-													{filename}
+													{stuff.displayName}
 												</a>
 											</li>
 										);

@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { isAllowedAttachment } from "@/domain/stuff/AttachmentRules";
+import TestCaseDisclosure from "@/components/TestCaseDisclosure";
 
 import styles from "./CreateProblemForm.module.css";
 
@@ -10,12 +11,17 @@ type LanguageOption = {
 	id: number;
 	name: string;
 	extensions: string[];
+	compilerId: string | null;
+	runtimeVersion: string | null;
 };
 
 type TestCaseInput = {
+	id: string;
 	input: string;
 	expectedOutput: string;
 };
+
+type InitialTestCaseInput = Omit<TestCaseInput, "id">;
 
 type AttachmentInput = {
 	id: string;
@@ -37,7 +43,7 @@ type InitialData = {
 	memoryLimitKb: number;
 	outputComparison: string;
 	languageIds: number[];
-	testCases: TestCaseInput[];
+	testCases: InitialTestCaseInput[];
 	attachments: ExistingAttachment[];
 };
 
@@ -82,10 +88,13 @@ export default function CreateProblemForm({
 		ExistingAttachment[]
 	>(initialData?.attachments ?? []);
 
-	const [testCases, setTestCases] = useState<TestCaseInput[]>(
+	const [testCases, setTestCases] = useState<TestCaseInput[]>(() =>
 		initialData?.testCases.length
-			? initialData.testCases
-			: [{ input: "", expectedOutput: "" }],
+			? initialData.testCases.map((testCase, index) => ({
+						id: `initial-${index}`,
+						...testCase,
+					}))
+			: [{ id: "initial-0", input: "", expectedOutput: "" }],
 	);
 
 	const [error, setError] = useState("");
@@ -144,27 +153,27 @@ export default function CreateProblemForm({
 	function addTestCase() {
 		setTestCases((current) => [
 			...current,
-			{ input: "", expectedOutput: "" },
+			{ id: `new-${Date.now()}-${Math.random()}`, input: "", expectedOutput: "" },
 		]);
 	}
 
 	function updateTestCase(
-		index: number,
-		field: keyof TestCaseInput,
+		id: string,
+		field: keyof InitialTestCaseInput,
 		value: string,
 	) {
 		setTestCases((current) =>
-			current.map((testCase, i) =>
-				i === index ? { ...testCase, [field]: value } : testCase,
+			current.map((testCase) =>
+				testCase.id === id ? { ...testCase, [field]: value } : testCase,
 			),
 		);
 	}
 
-	function removeTestCase(index: number) {
-		if (index === 0) return;
+	function removeTestCase(id: string) {
+		if (testCases[0]?.id === id) return;
 
 		setTestCases((current) =>
-			current.filter((_, i) => i !== index),
+			current.filter((testCase) => testCase.id !== id),
 		);
 	}
 
@@ -227,7 +236,10 @@ export default function CreateProblemForm({
 					memoryLimitKb: Number(memoryLimitKb),
 					outputComparison,
 					languageIds: selectedLanguages,
-					testCases,
+					testCases: testCases.map(({ input, expectedOutput }) => ({
+						input,
+						expectedOutput,
+					})),
 				}),
 			);
 
@@ -458,7 +470,7 @@ export default function CreateProblemForm({
 								return (
 									<li key={id} className={styles.item}>
 										<div>
-											<strong>{language.name}</strong>
+											<strong>{language.name} · {language.compilerId ?? "Not configured"}</strong>
 											{language.extensions.length > 0 && (
 												<p className={styles.hint}>
 													Extensions: {language.extensions.join(", ")}
@@ -492,7 +504,7 @@ export default function CreateProblemForm({
 								)
 								.map((language) => (
 									<option key={language.id} value={language.id}>
-										{language.name}
+										{language.name}{language.compilerId ? ` (${language.compilerId})` : ""}
 									</option>
 								))}
 						</select>
@@ -521,21 +533,19 @@ export default function CreateProblemForm({
 					</div>
 
 					{testCases.map((testCase, index) => (
-						<article key={index} className={styles.testCase}>
-							<div className={styles.sectionHeader}>
-								<h3>Test Case {index + 1}</h3>
-
-								{index > 0 && (
+						<TestCaseDisclosure
+							key={testCase.id}
+							title={`Test Case ${index + 1}`}
+							actions={index > 0 ? (
 									<button
 										type="button"
 										className={styles.removeButton}
-										onClick={() => removeTestCase(index)}
+										onClick={() => removeTestCase(testCase.id)}
 									>
 										Remove test case
 									</button>
-								)}
-							</div>
-
+							) : undefined}
+						>
 							<div className={styles.testCaseGrid}>
 								<label className={styles.field}>
 									<span>Input</span>
@@ -543,7 +553,7 @@ export default function CreateProblemForm({
 										rows={4}
 										value={testCase.input}
 										onChange={(event) =>
-											updateTestCase(index, "input", event.target.value)
+											updateTestCase(testCase.id, "input", event.target.value)
 										}
 										placeholder="Test case input..."
 									/>
@@ -556,7 +566,7 @@ export default function CreateProblemForm({
 										value={testCase.expectedOutput}
 										onChange={(event) =>
 											updateTestCase(
-												index,
+												testCase.id,
 												"expectedOutput",
 												event.target.value,
 											)
@@ -565,7 +575,7 @@ export default function CreateProblemForm({
 									/>
 								</label>
 							</div>
-						</article>
+						</TestCaseDisclosure>
 					))}
 				</section>
 			</div>

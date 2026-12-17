@@ -92,39 +92,15 @@
 
 .problemToggle {
 	display: flex;
-	width: 100%;
 	align-items: center;
 	justify-content: space-between;
 	gap: 24px;
 	padding: 22px;
-	border: 0;
-	background: transparent;
-	color: inherit;
-	text-align: left;
-	font: inherit;
-	cursor: pointer;
-}
-
-.problemToggle:hover {
-	background: var(--surface-color);
 }
 
 .problemText {
 	min-width: 0;
-}
-
-.problemText h2 {
-	margin: 0;
-	font-size: 1.15rem;
-	overflow-wrap: anywhere;
-}
-
-.problemText p {
-	margin: 8px 0 0;
-	line-height: 1.55;
-	opacity: 0.68;
-	white-space: pre-wrap;
-	overflow-wrap: anywhere;
+	flex: 1;
 }
 
 .problemSummary {
@@ -132,6 +108,22 @@
 	align-items: center;
 	gap: 16px;
 	flex-shrink: 0;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.problemSummary:hover {
+	opacity: 0.75;
+}
+
+.problemSummary:focus-visible {
+	border-radius: 6px;
+	outline: 2px solid var(--foreground);
+	outline-offset: 4px;
 }
 
 .attemptCount {
@@ -204,6 +196,8 @@
 	}
 
 	.problemToggle {
+		align-items: flex-start;
+		flex-direction: column;
 		padding: 18px;
 		gap: 12px;
 	}

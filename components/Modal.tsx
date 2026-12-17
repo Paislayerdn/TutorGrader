@@ -6,6 +6,7 @@ type Props = {
 	children: ReactNode;
 	onClose: () => void;
 	closingDisabled?: boolean;
+	closeOnOverlayClick?: boolean;
 	overlayClassName: string;
 	modalClassName: string;
 	labelledBy: string;
@@ -15,6 +16,7 @@ export default function Modal({
 	children,
 	onClose,
 	closingDisabled = false,
+	closeOnOverlayClick = true,
 	overlayClassName,
 	modalClassName,
 	labelledBy,
@@ -32,8 +34,15 @@ export default function Modal({
 		<div
 			className={overlayClassName}
 			role="presentation"
+			onClick={event => event.stopPropagation()}
 			onMouseDown={event => {
-				if (event.target === event.currentTarget && !closingDisabled) onClose();
+				if (
+					closeOnOverlayClick &&
+					event.target === event.currentTarget &&
+					!closingDisabled
+				) {
+					onClose();
+				}
 			}}
 		>
 			<div

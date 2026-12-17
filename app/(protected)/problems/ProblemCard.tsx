@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import type { ProblemListItem } from "@/domain/problem/ProblemRepoTypes";
+import ProblemSummary from "@/components/ProblemSummary";
 import ProblemStatusBadge from "@/components/ProblemStatusBadge";
 import ChangeProblemStatus from "./[id]/details/ChangeProblemStatus";
 import DeleteDraftButton from "./[id]/details/DeleteDraftButton";
@@ -17,13 +18,18 @@ export default function ProblemCard({ problem, canManageProblems }: Props) {
 	const draftOnly = problem.isDraft;
 	return (
 		<article className={styles.problem}>
-			<Link href={`/problems/${problem.id}/details`} className={styles.problemLink}>
-				<div className={styles.problemHeader}>
-					<h2>{problem.name}</h2>
-					<div className={styles.problemMeta}>
-						{draftOnly ? (
-							<span className={styles.draftBadge}>DRAFT {problem.versionNumber}</span>
-						) : (
+			<div className={styles.problemTop}>
+				<Link href={`/problems/${problem.id}/details`} className={styles.problemLink}>
+					<ProblemSummary
+						name={problem.name}
+						difficulty={problem.difficulty}
+						description={problem.description}
+					/>
+				</Link>
+				<div className={styles.problemMeta}>
+					{draftOnly ? (
+						<span className={styles.draftBadge}>DRAFT {problem.versionNumber}</span>
+					) : (
 						<>
 							<span className={styles.versionBadge}>VERSION {problem.versionNumber}</span>
 							{canManageProblems && problem.draftVersionNumber !== null && (
@@ -31,11 +37,9 @@ export default function ProblemCard({ problem, canManageProblems }: Props) {
 							)}
 							<ProblemStatusBadge status={problem.status} />
 						</>
-						)}
-					</div>
+					)}
 				</div>
-				<p className={styles.difficulty}>{problem.difficulty ?? "Unspecified difficulty"}</p>
-			</Link>
+			</div>
 			{draftOnly ? (
 				<div className={styles.problemActions}>
 					<Link href={`/problems/${problem.id}/edit`} className={styles.editButton}>Edit Problem</Link>

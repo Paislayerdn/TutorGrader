@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentVisitor } from "@/lib/auth";
 import { LanguageRepo } from "@/data/supabase/repositories/LanguageRepo";
 import { ProblemRepo } from "@/data/supabase/repositories/ProblemRepo";
+import { ExecutorRegistry } from "@/services/ExecutorRegistry";
 import { isUuid } from "@/lib/isUuid";
 import PageFrame from "@/components/PageFrame";
 
@@ -46,6 +47,9 @@ export default async function EditProblemPage({ params }: Props) {
 
 	const languageRepo = new LanguageRepo();
 	const languages = await languageRepo.findAll();
+	const executionByLanguage = await new ExecutorRegistry().resolveForLanguages(
+		languages.map(language => language.id),
+	);
 
 	const initialData = {
 		problemId: id,
@@ -63,11 +67,7 @@ export default async function EditProblemPage({ params }: Props) {
 		})),
 		attachments: version.stuffs.map(stuff => ({
 			id: stuff.id,
-			filename:
-				stuff.storagePath
-					.replace(/\\/g, "/")
-					.split("/")
-					.pop() || "attachment",
+			filename: stuff.displayName,
 		})),
 	};
 
@@ -85,6 +85,8 @@ export default async function EditProblemPage({ params }: Props) {
 						id: language.id,
 						name: language.name,
 						extensions: language.extensions,
+						compilerId: executionByLanguage.get(language.id)?.compilerId ?? null,
+						runtimeVersion: executionByLanguage.get(language.id)?.runtimeVersion ?? null,
 					}))}
 					initialData={initialData}
 				/>

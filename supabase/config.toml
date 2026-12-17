@@ -1,0 +1,2 @@
+[functions.garbage-collect-canonical-content]
+verify_jwt = false

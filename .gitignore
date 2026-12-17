@@ -1,4 +1,4 @@
-# dependencies
+# Dependencies and package-manager files
 /node_modules
 /.pnp
 .pnp.*
@@ -8,36 +8,34 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
+# Test output
 /coverage
 
-# next.js
+# Next.js generated output
 /.next/
 /out/
-
-# production
 /build
 
-# misc
+# Local certificates and operating-system files
 .DS_Store
 *.pem
 
-# debug
+# Logs and debug output
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# Local environment files and secrets
 .env*
 !.env.example
 
-# vercel
+# Vercel project configuration
 .vercel
 
-# supabase
+# Supabase local development state
 /supabase/.temp/
 
-# typescript
+# TypeScript generated files
 *.tsbuildinfo
 next-env.d.ts

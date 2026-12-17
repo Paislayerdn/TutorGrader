@@ -110,15 +110,6 @@
 	flex-shrink: 0;
 }
 
-.testCase {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-	padding: 18px;
-	border: 1px solid var(--border);
-	border-radius: 10px;
-}
-
 .secondaryButton,
 .removeButton,
 .primaryButton,
@@ -143,8 +134,14 @@
 }
 
 .removeButton {
+	border-color: #dc2626;
 	background: transparent;
-	color: var(--foreground);
+	color: #dc2626;
+}
+
+.removeButton:hover {
+	background: #dc2626;
+	color: #fff;
 }
 
 .primaryButton {

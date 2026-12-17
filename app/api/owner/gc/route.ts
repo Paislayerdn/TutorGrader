@@ -14,10 +14,11 @@ export const POST = route(async () => {
 		);
 	}
 
-	const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-	const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+	const url = process.env.SUPABASE_URL;
+	const secretKey = process.env.SUPABASE_SECRET_KEY;
+	const garbageCollectionSecret = process.env.GARBAGE_COLLECTION_SECRET;
 
-	if (!url || !serviceKey) {
+	if (!url || !secretKey || !garbageCollectionSecret) {
 		return NextResponse.json(
 			{ error: "Garbage collector is not configured." },
 			{ status: 500 },
@@ -30,8 +31,8 @@ export const POST = route(async () => {
 			{
 				method: "POST",
 				headers: {
-					Authorization: `Bearer ${serviceKey}`,
-					apikey: serviceKey,
+					apikey: secretKey,
+					"x-tutorgrader-gc-secret": garbageCollectionSecret,
 					"Content-Type": "application/json",
 				},
 				body: "{}",

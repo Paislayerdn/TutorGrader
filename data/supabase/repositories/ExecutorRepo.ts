@@ -35,12 +35,20 @@ export class ExecutorRepo {
 	async findDefaultMappingsForLanguage(
 		languageId: number,
 	): Promise<ExecutorLanguageRow[]> {
+		return this.findDefaultMappingsForLanguages([languageId]);
+	}
+
+	async findDefaultMappingsForLanguages(
+		languageIds: number[],
+	): Promise<ExecutorLanguageRow[]> {
+		if (languageIds.length === 0) return [];
+
 		const { data, error } = await supabaseAdmin
 			.from("executor_language")
 			.select(
 				"executor_id, language_id, compiler_id, runtime_version, enabled, is_default",
 			)
-			.eq("language_id", languageId)
+			.in("language_id", languageIds)
 			.eq("enabled", true)
 			.eq("is_default", true);
 

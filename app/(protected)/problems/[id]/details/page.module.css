@@ -93,6 +93,11 @@
 	display: block;
 }
 
+.outputComparisonMode {
+	display: block;
+	margin-top: 0.4rem;
+}
+
 .infoGrid p {
 	margin: 0.4rem 0 0;
 	overflow-wrap: anywhere;
@@ -102,6 +107,13 @@
 	margin: 0;
 	padding-left: 1.5rem;
 	line-height: 1.8;
+}
+
+.languageExecutor {
+	margin: 5px 0 0;
+	font-size: 0.85rem;
+	line-height: 1.5;
+	opacity: 0.7;
 }
 
 .testCases {

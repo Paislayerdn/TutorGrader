@@ -1,7 +1,9 @@
 "use client";
 
-import type { SubmissionHistoryItem } from "@/data/supabase/repositories/SubmissionHistoryRepo";
+import { useState } from "react";
+
 import Modal from "@/components/Modal";
+import type { SubmissionHistoryItem } from "@/data/supabase/repositories/SubmissionHistoryRepo";
 import StatusBadge from "./StatusBadge";
 import { formatSubmissionDate, formatTestVerdict, getSubmissionLabel, getSubmissionLanguageLabel } from "./submission-formatters";
 
@@ -12,13 +14,32 @@ type Props = {
 	onClose: () => void;
 };
 
+type CompilerOutput = {
+	diagnostic: string | null;
+	programOutput: string | null;
+	judgingDiagnostic: string | null;
+};
+
 export default function SubmissionDetailsModal({
 	submission,
 	onClose,
 }: Props) {
+	const [compilerOutput, setCompilerOutput] = useState<CompilerOutput | null>(null);
+
+	function openCompilerOutput(
+		diagnostic: string | null,
+		programOutput: string | null = null,
+		judgingDiagnostic: string | null = null,
+	) {
+		setCompilerOutput({ diagnostic, programOutput, judgingDiagnostic });
+	}
+
 	return (
+		<>
 		<Modal
 			onClose={onClose}
+			closingDisabled={compilerOutput !== null}
+			closeOnOverlayClick={false}
 			overlayClassName={styles.overlay}
 			modalClassName={styles.modal}
 			labelledBy="submission-title"
@@ -64,9 +85,30 @@ export default function SubmissionDetailsModal({
 					<section className={styles.detailSection}>
 						<h3>Submission</h3>
 
-						<StatusBadge status={submission.status}>
-							{getSubmissionLabel(submission)}
-						</StatusBadge>
+						{(
+							submission.status === "ERROR" ||
+							submission.status === "INCOMPLETE" ||
+							submission.compileDiagnostic
+						) ? (
+							<button
+								type="button"
+								className={styles.diagnosticButton}
+								title="View Compiler Output"
+								onClick={() => openCompilerOutput(
+									submission.compileDiagnostic,
+									null,
+									submission.diagnostic,
+								)}
+							>
+								<StatusBadge status={submission.status}>
+									{getSubmissionLabel(submission)}
+								</StatusBadge>
+							</button>
+						) : (
+							<StatusBadge status={submission.status}>
+								{getSubmissionLabel(submission)}
+							</StatusBadge>
+						)}
 
 						<dl className={styles.metadata}>
 							<div>
@@ -114,15 +156,6 @@ export default function SubmissionDetailsModal({
 					<section className={styles.detailSection}>
 						<h3>Verdict</h3>
 
-						{submission.compileDiagnostic && (
-							<section className={styles.detailSection}>
-								<h3>Compiler Output</h3>
-								<pre className={styles.compilerDiagnostic}>
-									{submission.compileDiagnostic}
-								</pre>
-							</section>
-						)}
-
 						{submission.testResults.length === 0 ? (
 							<p className={styles.noResults}>
 								No per-test results have been recorded for this
@@ -144,9 +177,23 @@ export default function SubmissionDetailsModal({
 									>
 										<strong>#{result.testCaseOrder}</strong>
 
+										{result.status === "PASS" ? (
 											<StatusBadge status={result.status}>
-											{formatTestVerdict(result.status)}
+												{formatTestVerdict(result.status)}
 											</StatusBadge>
+										) : (
+											<button
+												type="button"
+												className={styles.diagnosticButton}
+												title="View Compiler Output"
+												aria-label={`View Compiler Output for test ${result.testCaseOrder}`}
+								onClick={() => openCompilerOutput(result.diagnostic, result.output)}
+											>
+												<StatusBadge status={result.status}>
+													{formatTestVerdict(result.status)}
+												</StatusBadge>
+											</button>
+										)}
 
 										<span>
 											{result.executionTimeMs == null
@@ -166,5 +213,60 @@ export default function SubmissionDetailsModal({
 					</section>
 				</div>
 		</Modal>
+		{compilerOutput !== null && (
+			<Modal
+				onClose={() => setCompilerOutput(null)}
+				closeOnOverlayClick={false}
+				overlayClassName={styles.compilerOverlay}
+				modalClassName={styles.modal}
+				labelledBy="compiler-output-title"
+			>
+				<header className={styles.modalHeader}>
+					<div>
+						<p className={styles.eyebrow}>ERROR DETAILS</p>
+						<h2 id="compiler-output-title">Compiler Output</h2>
+					</div>
+					<button
+						type="button"
+						className={styles.closeButton}
+						onClick={() => setCompilerOutput(null)}
+						aria-label="Close Compiler Output"
+					>
+						×
+					</button>
+				</header>
+				<div className={styles.modalBody}>
+					{compilerOutput.diagnostic?.trim() ? (
+						<section className={styles.outputSection}>
+							<h3>Compiler Output</h3>
+							<pre className={styles.compilerDiagnostic}>
+								{compilerOutput.diagnostic}
+							</pre>
+						</section>
+					) : (
+						<p className={styles.noResults}>
+							The compiler/runtime provider returned no diagnostic output.
+						</p>
+					)}
+					{compilerOutput.judgingDiagnostic?.trim() && (
+						<section className={styles.outputSection}>
+							<h3>Judging Details</h3>
+							<pre className={styles.compilerDiagnostic}>
+								{compilerOutput.judgingDiagnostic}
+							</pre>
+						</section>
+					)}
+					{compilerOutput.programOutput !== null && (
+						<section className={styles.outputSection}>
+							<h3>Program Output</h3>
+							<pre className={styles.compilerDiagnostic}>
+								{compilerOutput.programOutput || "(empty output)"}
+							</pre>
+						</section>
+					)}
+				</div>
+			</Modal>
+		)}
+		</>
 	);
 }

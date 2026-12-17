@@ -9,6 +9,39 @@
 	background: rgb(0 0 0 / 0.55);
 }
 
+.compilerOverlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1010;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+	background: rgb(0 0 0 / 0.62);
+}
+
+.diagnosticButton {
+	display: inline-flex;
+	width: fit-content;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.diagnosticButton:hover {
+	filter: brightness(0.9);
+}
+
+.diagnosticButton:focus-visible {
+	outline: 2px solid var(--foreground);
+	outline-offset: 3px;
+}
+
 .modal {
 	display: flex;
 	width: min(760px, 100%);
@@ -218,8 +251,20 @@
 	overflow-wrap: anywhere;
 }
 
+.outputSection {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.outputSection h3 {
+	margin: 0;
+	font-size: 0.95rem;
+}
+
 @media (max-width: 650px) {
-	.overlay {
+	.overlay,
+	.compilerOverlay {
 		padding: 0;
 	}
 

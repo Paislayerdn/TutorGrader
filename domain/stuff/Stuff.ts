@@ -13,9 +13,12 @@ export function getStuffDisplayName(
 	storagePath: string,
 	fallback: string,
 ): string {
-	return originalFilename
-		|| storagePath.replace(/\\/g, "/").split("/").pop()
-		|| fallback;
+	const displayName = originalFilename?.trim();
+	if (displayName) return displayName;
+
+	const filename = storagePath.replace(/\\/g, "/").split("/").pop() ?? "";
+	const extension = filename.match(/\.[^.]+$/)?.[0];
+	return extension ? `${fallback}${extension}` : fallback;
 }
 
 export class Stuff {

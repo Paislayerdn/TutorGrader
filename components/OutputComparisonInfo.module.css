@@ -1,0 +1,181 @@
+.modeButton {
+	padding: 0;
+	border: 0;
+	border-radius: 2px;
+	background: transparent;
+	color: var(--foreground);
+	font: inherit;
+	text-align: left;
+	text-decoration: underline dotted;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.modeButton:hover {
+	color: color-mix(in srgb, var(--foreground) 72%, var(--background));
+}
+
+.modeButton:focus-visible {
+	outline: 2px solid var(--foreground);
+	outline-offset: 3px;
+}
+
+.overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 1000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 20px;
+	background: rgb(0 0 0 / 0.55);
+}
+
+.modal {
+	display: flex;
+	width: min(640px, 100%);
+	max-height: min(90vh, 760px);
+	flex-direction: column;
+	overflow: hidden;
+	border: 1px solid var(--border);
+	border-radius: 14px;
+	background: var(--background);
+	box-shadow: 0 20px 70px rgb(0 0 0 / 0.25);
+}
+
+.modalHeader {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 22px 24px;
+	border-bottom: 1px solid var(--border);
+}
+
+.modal .modalHeader h2 {
+	margin: 0;
+	padding-bottom: 0;
+	border-bottom: 0;
+	font-size: 1.35rem;
+}
+
+.eyebrow {
+	margin: 0 0 8px;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	opacity: 0.55;
+}
+
+.closeButton {
+	display: grid;
+	width: 36px;
+	height: 36px;
+	flex-shrink: 0;
+	place-items: center;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	font-size: 1.5rem;
+	cursor: pointer;
+}
+
+.closeButton:hover {
+	background: var(--surface-color);
+}
+
+.closeButton:focus-visible {
+	outline: 2px solid var(--foreground);
+	outline-offset: 3px;
+}
+
+.modalBody {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	padding: 22px 24px;
+	overflow-y: auto;
+}
+
+.description {
+	margin: 0;
+	line-height: 1.6;
+}
+
+.examples {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.examples h3 {
+	margin: 0;
+	font-size: 1rem;
+}
+
+.note {
+	margin: -6px 0 0;
+	font-size: 0.9rem;
+	opacity: 0.7;
+}
+
+.tableScroll {
+	max-width: 100%;
+	overflow-x: auto;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	background: var(--surface);
+}
+
+.exampleTable {
+	width: 100%;
+	border-collapse: collapse;
+	text-align: left;
+}
+
+.exampleTable th,
+.exampleTable td {
+	padding: 12px 14px;
+	border-bottom: 1px solid var(--border);
+	vertical-align: middle;
+}
+
+.exampleTable th {
+	font-size: 0.8rem;
+	opacity: 0.7;
+}
+
+.exampleTable td code {
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+	font-size: 0.9rem;
+}
+
+.exampleTable tbody tr:last-child td {
+	border-bottom: 0;
+}
+
+.exampleTable td:last-child {
+	font-size: 0.82rem;
+	font-weight: 650;
+	white-space: nowrap;
+	text-align: left;
+	color: #b91c1c;
+}
+
+.exampleTable td:last-child[data-matches="true"] {
+	color: #15803d;
+}
+
+@media (max-width: 560px) {
+	.modalHeader,
+	.modalBody {
+		padding: 18px;
+	}
+
+	.exampleTable {
+		min-width: 520px;
+	}
+}

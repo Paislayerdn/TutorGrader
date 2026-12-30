@@ -86,6 +86,6 @@ See [Documentation](https://drive.google.com/file/d/1RPJ6h8Bx2LXqqjeB6Nk2pWsYOLT
 
 ## Acknowledgements
 
-Special Thanks: my OOP instructor, my family, the testers/actual users, my lovely girlfriend
+Special Thanks: my OOP instructor, my family, the testers/actual users, and my girlfriend (March - December 2026)
 
 ..and a huge credit to [myself](https://github.com/Paislayerdn), thank you.
